@@ -1,0 +1,258 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}About Us - Real Estate Portal{% endblock %}
+
+{% block main_class %}mt-5 pt-4{% endblock %}
+
+{% block content %}
+<!-- About Hero Section -->
+<section class="hero-section bg-primary text-white py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                {% if about_page %}
+                    <h1 class="display-4 fw-bold mb-4">{{ about_page.title }}</h1>
+                    <p class="lead mb-4">{{ about_page.subtitle }}</p>
+                {% else %}
+                    <h1 class="display-4 fw-bold mb-4">About Us</h1>
+                    <p class="lead mb-4">Your Trusted Real Estate Partner</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- About Content -->
+<section class="py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8">
+                {% if about_page %}
+                    <div class="mb-5">
+                        <h2 class="mb-4">Our Story</h2>
+                        <p class="lead">{{ about_page.main_content }}</p>
+                    </div>
+                    
+                    <div class="row mb-5">
+                        <div class="col-md-6">
+                            <div class="card h-100 border-0 shadow-sm">
+                                <div class="card-body">
+                                    <h4 class="card-title text-primary">
+                                        <i class="fas fa-bullseye me-2"></i>Our Mission
+                                    </h4>
+                                    <p class="card-text">{{ about_page.mission }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card h-100 border-0 shadow-sm">
+                                <div class="card-body">
+                                    <h4 class="card-title text-primary">
+                                        <i class="fas fa-eye me-2"></i>Our Vision
+                                    </h4>
+                                    <p class="card-text">{{ about_page.vision }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="mb-5">
+                        <h2 class="mb-4">Our Story</h2>
+                        <p class="lead">We are a leading real estate company dedicated to helping you find your dream property.</p>
+                    </div>
+                {% endif %}
+            </div>
+            <div class="col-lg-4">
+                {% if about_page and about_page.team_image %}
+                    <div class="text-center">
+                        <img src="{{ about_page.team_image.url }}" alt="Our Team" class="img-fluid rounded shadow-lg">
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Experience Counters -->
+{% if experience_counters %}
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <h2 class="text-center mb-5">Our Experience</h2>
+            </div>
+        </div>
+        <div class="row">
+            {% for counter in experience_counters %}
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="text-center">
+                    <div class="counter-icon mb-3">
+                        <i class="{{ counter.icon }} text-primary" style="font-size: 3rem;"></i>
+                    </div>
+                    <h3 class="counter-number text-primary fw-bold" data-count="{{ counter.count }}">
+                        0{% if counter.suffix %}{{ counter.suffix }}{% endif %}
+                    </h3>
+                    <h5 class="text-muted mb-2">{{ counter.title }}</h5>
+                    {% if counter.description %}
+                        <p class="text-muted small">{{ counter.description }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Our Team -->
+<section class="py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <h2 class="text-center mb-5">Meet Our Expert Team</h2>
+            </div>
+        </div>
+        <div class="row">
+            {% for agent in agents %}
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card h-100 shadow-sm">
+                    {% if agent.profile_picture %}
+                        <img src="{{ agent.profile_picture.url }}" class="card-img-top" alt="{{ agent.user.get_full_name }}" style="height: 250px; object-fit: cover;">
+                    {% else %}
+                        <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 250px;">
+                            <i class="fas fa-user text-muted" style="font-size: 50px;"></i>
+                        </div>
+                    {% endif %}
+                    <div class="card-body text-center">
+                        <h5 class="card-title">{{ agent.user.get_full_name }}</h5>
+                        <p class="card-text text-muted">{{ agent.experience_years }} years experience</p>
+                        <p class="card-text">
+                            <small class="text-muted">
+                                <i class="fas fa-phone me-1"></i>{{ agent.phone }}
+                            </small>
+                        </p>
+                        <a href="{% url 'agent_detail' agent.pk %}" class="btn btn-outline-primary">
+                            View Profile
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="text-center py-5">
+                    <i class="fas fa-users text-muted" style="font-size: 100px;"></i>
+                    <h3 class="text-muted mt-3">Our Team is Growing!</h3>
+                    <p class="text-muted">Check back soon to meet our expert agents.</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Testimonials -->
+{% if testimonials %}
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <h2 class="text-center mb-5">What Our Clients Say</h2>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-12">
+                <div id="testimonialCarousel" class="carousel slide" data-bs-ride="carousel">
+                    <div class="carousel-inner">
+                        {% for testimonial in testimonials %}
+                        <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                            <div class="row justify-content-center">
+                                <div class="col-lg-8">
+                                    <div class="card border-0 shadow-sm">
+                                        <div class="card-body text-center p-5">
+                                            {% if testimonial.image %}
+                                                <img src="{{ testimonial.image.url }}" alt="{{ testimonial.name }}" class="rounded-circle mb-3" style="width: 80px; height: 80px; object-fit: cover;">
+                                            {% else %}
+                                                <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                                                    <i class="fas fa-user" style="font-size: 30px;"></i>
+                                                </div>
+                                            {% endif %}
+                                            <h5 class="card-title">{{ testimonial.name }}</h5>
+                                            {% if testimonial.position %}
+                                                <p class="text-muted">{{ testimonial.position }}{% if testimonial.company %}, {{ testimonial.company }}{% endif %}</p>
+                                            {% endif %}
+                                            <div class="mb-3">
+                                                {% for i in "12345" %}
+                                                    {% if forloop.counter <= testimonial.rating %}
+                                                        <i class="fas fa-star text-warning"></i>
+                                                    {% else %}
+                                                        <i class="far fa-star text-warning"></i>
+                                                    {% endif %}
+                                                {% endfor %}
+                                            </div>
+                                            <blockquote class="blockquote">
+                                                <p class="mb-0">"{{ testimonial.content }}"</p>
+                                            </blockquote>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% if testimonials|length > 1 %}
+                    <button class="carousel-control-prev" type="button" data-bs-target="#testimonialCarousel" data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                        <span class="visually-hidden">Previous</span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#testimonialCarousel" data-bs-slide="next">
+                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                        <span class="visually-hidden">Next</span>
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Counter Animation
+document.addEventListener('DOMContentLoaded', function() {
+    const counters = document.querySelectorAll('.counter-number');
+    
+    const animateCounter = (counter) => {
+        const target = parseInt(counter.getAttribute('data-count'));
+        const duration = 2000; // 2 seconds
+        const increment = target / (duration / 16); // 60fps
+        let current = 0;
+        
+        const timer = setInterval(() => {
+            current += increment;
+            if (current >= target) {
+                current = target;
+                clearInterval(timer);
+            }
+            counter.textContent = Math.floor(current);
+        }, 16);
+    };
+    
+    // Intersection Observer for counter animation
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                animateCounter(entry.target);
+                observer.unobserve(entry.target);
+            }
+        });
+    });
+    
+    counters.forEach(counter => {
+        observer.observe(counter);
+    });
+});
+</script>
+{% endblock %}

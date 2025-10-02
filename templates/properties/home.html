@@ -1,0 +1,389 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Home - Real Estate Portal{% endblock %}
+
+{% block main_class %}mt-5 pt-4{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section text-white py-5" {% if hero_image %}style="background: linear-gradient(rgba(0, 123, 255, 0.8), rgba(0, 86, 179, 0.8)), url('{{ hero_image.image.url }}'); background-size: cover; background-position: center; background-attachment: fixed;"{% else %}style="background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);"{% endif %}>
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-4">Your Dream Property Awaits</h1>
+                <p class="lead mb-4">Experience the future of real estate with our cutting-edge platform. Whether you're buying your first home, upgrading to luxury living, or investing in commercial properties, we make your property dreams come true.</p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="{% url 'property_list' %}" class="btn btn-light btn-lg">
+                        <i class="fas fa-search me-2"></i>Explore Properties
+                    </a>
+                    <a href="{% url 'agent_list' %}" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-users me-2"></i>Meet Our Agents
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="hero-image text-center">
+                    {% if hero_image %}
+                        <img src="{{ hero_image.image.url }}" alt="{{ hero_image.title }}" class="img-fluid rounded shadow-lg" style="max-height: 400px; width: 100%; object-fit: cover;">
+                    {% else %}
+                        <i class="fas fa-home" style="font-size: 200px; opacity: 0.3;"></i>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Search Section -->
+<section class="search-section py-5 bg-light">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card shadow">
+                    <div class="card-body p-4">
+                        <h3 class="text-center mb-4">Search Properties</h3>
+                        <form method="GET" action="{% url 'property_list' %}">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label for="search" class="form-label">Search</label>
+                                    <input type="text" class="form-control" id="search" name="search" placeholder="City, address, or keywords">
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="property_type" class="form-label">Property Type</label>
+                                    <select class="form-select" id="property_type" name="property_type">
+                                        <option value="">All Types</option>
+                                        <option value="house">House</option>
+                                        <option value="apartment">Apartment</option>
+                                        <option value="condo">Condo</option>
+                                        <option value="townhouse">Townhouse</option>
+                                        <option value="land">Land</option>
+                                        <option value="commercial">Commercial</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="status" class="form-label">Status</label>
+                                    <select class="form-select" id="status" name="status">
+                                        <option value="">All Status</option>
+                                        <option value="for_sale">For Sale</option>
+                                        <option value="for_rent">For Rent</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="min_price" class="form-label">Min Price</label>
+                                    <input type="number" class="form-control" id="min_price" name="min_price" placeholder="Min Price">
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="max_price" class="form-label">Max Price</label>
+                                    <input type="number" class="form-control" id="max_price" name="max_price" placeholder="Max Price">
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="bedrooms" class="form-label">Bedrooms</label>
+                                    <select class="form-select" id="bedrooms" name="bedrooms">
+                                        <option value="">Any</option>
+                                        <option value="1">1+</option>
+                                        <option value="2">2+</option>
+                                        <option value="3">3+</option>
+                                        <option value="4">4+</option>
+                                        <option value="5">5+</option>
+                                    </select>
+                                </div>
+                                <div class="col-12 text-center">
+                                    <button type="submit" class="btn btn-primary btn-lg">
+                                        <i class="fas fa-search me-2"></i>Search Properties
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Properties -->
+<section class="featured-properties py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <h2 class="text-center mb-5">Featured Properties</h2>
+            </div>
+        </div>
+        <div class="row">
+            {% for property in featured_properties %}
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card h-100 shadow-sm">
+                    {% if property.main_image %}
+                        <img src="{{ property.main_image.url }}" class="card-img-top" alt="{{ property.title }}" style="height: 250px; object-fit: cover;">
+                    {% else %}
+                        <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 250px;">
+                            <i class="fas fa-home text-muted" style="font-size: 50px;"></i>
+                        </div>
+                    {% endif %}
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title">{{ property.title }}</h5>
+                        <p class="card-text text-muted">
+                            <i class="fas fa-map-marker-alt me-1"></i>{{ property.city }}, {{ property.state }}
+                        </p>
+                        <div class="property-details mb-3">
+                            <span class="badge bg-primary me-2">{{ property.get_property_type_display }}</span>
+                            <span class="badge bg-success">{{ property.get_status_display }}</span>
+                        </div>
+                        <div class="property-info mb-3">
+                            <small class="text-muted">
+                                <i class="fas fa-bed me-1"></i>{{ property.bedrooms }} bed
+                                <i class="fas fa-bath me-1 ms-2"></i>{{ property.bathrooms }} bath
+                                <i class="fas fa-ruler-combined me-1 ms-2"></i>{{ property.square_feet }} sq ft
+                            </small>
+                        </div>
+                        <div class="mt-auto">
+                            <h4 class="text-primary">${{ property.price|floatformat:0 }}</h4>
+                            <a href="{% url 'property_detail' property.pk %}" class="btn btn-outline-primary w-100">
+                                View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="text-center py-5">
+                    <i class="fas fa-home text-muted" style="font-size: 100px;"></i>
+                    <h3 class="text-muted mt-3">No Properties Available</h3>
+                    <p class="text-muted">Check back later for new listings!</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="row">
+            <div class="col-12 text-center">
+                <a href="{% url 'property_list' %}" class="btn btn-primary btn-lg">
+                    View All Properties
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Our Agents -->
+<section class="our-agents py-5 bg-light">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <h2 class="text-center mb-5">Our Expert Agents</h2>
+            </div>
+        </div>
+        <div class="row">
+            {% for agent in agents %}
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="card h-100 shadow-sm">
+                    {% if agent.profile_picture %}
+                        <img src="{{ agent.profile_picture.url }}" class="card-img-top" alt="{{ agent.user.get_full_name }}" style="height: 200px; object-fit: cover;">
+                    {% else %}
+                        <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                            <i class="fas fa-user text-muted" style="font-size: 50px;"></i>
+                        </div>
+                    {% endif %}
+                    <div class="card-body text-center">
+                        <h5 class="card-title">{{ agent.user.get_full_name }}</h5>
+                        <p class="card-text text-muted">{{ agent.experience_years }} years experience</p>
+                        <p class="card-text">
+                            <small class="text-muted">
+                                <i class="fas fa-phone me-1"></i>{{ agent.phone }}
+                            </small>
+                        </p>
+                        <a href="{% url 'agent_detail' agent.pk %}" class="btn btn-outline-primary">
+                            View Profile
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="text-center py-5">
+                    <i class="fas fa-users text-muted" style="font-size: 100px;"></i>
+                    <h3 class="text-muted mt-3">No Agents Available</h3>
+                    <p class="text-muted">Our team is growing!</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Experience Counters -->
+{% if experience_counters %}
+<section class="py-5 bg-primary text-white">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <h2 class="text-center mb-5">Our Years of Experience</h2>
+                <p class="text-center lead mb-5">Trusted by thousands of clients with proven results</p>
+            </div>
+        </div>
+        <div class="row">
+            {% for counter in experience_counters %}
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="text-center">
+                    <div class="counter-icon mb-3">
+                        <i class="{{ counter.icon }}" style="font-size: 3rem;"></i>
+                    </div>
+                    <h3 class="counter-number fw-bold" data-count="{{ counter.count }}">
+                        0{% if counter.suffix %}{{ counter.suffix }}{% endif %}
+                    </h3>
+                    <h5 class="text-light mb-2">{{ counter.title }}</h5>
+                    {% if counter.description %}
+                        <p class="text-light opacity-75 small">{{ counter.description }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Testimonials -->
+{% if testimonials %}
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <h2 class="text-center mb-5">What Our Clients Say</h2>
+                <p class="text-center lead text-muted mb-5">Real stories from satisfied customers who found their dream homes</p>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-12">
+                <div id="testimonialCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="5000">
+                    <div class="carousel-inner">
+                        {% for testimonial in testimonials %}
+                        <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                            <div class="row justify-content-center">
+                                <div class="col-lg-8">
+                                    <div class="card border-0 shadow-lg">
+                                        <div class="card-body text-center p-5">
+                                            {% if testimonial.image %}
+                                                <img src="{{ testimonial.image.url }}" alt="{{ testimonial.name }}" class="rounded-circle mb-3 shadow" style="width: 100px; height: 100px; object-fit: cover;">
+                                            {% else %}
+                                                <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center mb-3 shadow" style="width: 100px; height: 100px;">
+                                                    <i class="fas fa-user" style="font-size: 40px;"></i>
+                                                </div>
+                                            {% endif %}
+                                            <h5 class="card-title fw-bold">{{ testimonial.name }}</h5>
+                                            {% if testimonial.position %}
+                                                <p class="text-muted mb-3">{{ testimonial.position }}{% if testimonial.company %}, {{ testimonial.company }}{% endif %}</p>
+                                            {% endif %}
+                                            <div class="mb-4">
+                                                {% for i in "12345" %}
+                                                    {% if forloop.counter <= testimonial.rating %}
+                                                        <i class="fas fa-star text-warning" style="font-size: 1.2rem;"></i>
+                                                    {% else %}
+                                                        <i class="far fa-star text-warning" style="font-size: 1.2rem;"></i>
+                                                    {% endif %}
+                                                {% endfor %}
+                                            </div>
+                                            <blockquote class="blockquote">
+                                                <p class="mb-0 fs-5 fst-italic">"{{ testimonial.content }}"</p>
+                                            </blockquote>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% if testimonials|length > 1 %}
+                    <button class="carousel-control-prev" type="button" data-bs-target="#testimonialCarousel" data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon bg-primary rounded-circle" aria-hidden="true"></span>
+                        <span class="visually-hidden">Previous</span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#testimonialCarousel" data-bs-slide="next">
+                        <span class="carousel-control-next-icon bg-primary rounded-circle" aria-hidden="true"></span>
+                        <span class="visually-hidden">Next</span>
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Newsletter Signup -->
+<section class="py-5 bg-primary text-white">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 text-center">
+                <h2 class="mb-4">Stay Updated with Our Latest Properties</h2>
+                <p class="lead mb-5">Subscribe to our newsletter and be the first to know about new listings, market updates, and exclusive offers.</p>
+                
+                <form method="POST" action="{% url 'newsletter_subscribe' %}" class="row g-3 justify-content-center">
+                    {% csrf_token %}
+                    <div class="col-md-6">
+                        <input type="text" class="form-control form-control-lg" name="name" placeholder="Your Name (Optional)" aria-label="Your Name">
+                    </div>
+                    <div class="col-md-6">
+                        <input type="email" class="form-control form-control-lg" name="email" placeholder="Your Email Address" required aria-label="Email Address">
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-light btn-lg px-5">
+                            <i class="fas fa-envelope me-2"></i>Subscribe Now
+                        </button>
+                    </div>
+                </form>
+                
+                <p class="small mt-3 opacity-75">
+                    <i class="fas fa-shield-alt me-1"></i>
+                    We respect your privacy. Unsubscribe at any time.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Counter Animation
+document.addEventListener('DOMContentLoaded', function() {
+    const counters = document.querySelectorAll('.counter-number');
+    
+    const animateCounter = (counter) => {
+        const target = parseInt(counter.getAttribute('data-count'));
+        const duration = 2000; // 2 seconds
+        const increment = target / (duration / 16); // 60fps
+        let current = 0;
+        
+        // Get suffix from the original text
+        const originalText = counter.textContent;
+        const suffix = originalText.replace(/^\d+/, '').trim();
+        
+        const timer = setInterval(() => {
+            current += increment;
+            if (current >= target) {
+                current = target;
+                clearInterval(timer);
+            }
+            counter.textContent = Math.floor(current) + (suffix ? ' ' + suffix : '');
+        }, 16);
+    };
+    
+    // Intersection Observer for counter animation
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                animateCounter(entry.target);
+                observer.unobserve(entry.target);
+            }
+        });
+    });
+    
+    counters.forEach(counter => {
+        observer.observe(counter);
+    });
+});
+</script>
+{% endblock %}
+

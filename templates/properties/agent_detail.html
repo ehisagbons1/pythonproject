@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ agent.user.get_full_name }} - Real Estate Portal{% endblock %}
+
+{% block main_class %}mt-5 pt-4{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Agent Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'agent_list' %}">Agents</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">{{ agent.user.get_full_name }}</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Agent Profile -->
+        <div class="col-lg-4">
+            <div class="card mb-4">
+                <div class="card-body text-center">
+                    {% if agent.profile_picture %}
+                        <img src="{{ agent.profile_picture.url }}" class="rounded-circle mb-3" alt="{{ agent.user.get_full_name }}" style="width: 150px; height: 150px; object-fit: cover;">
+                    {% else %}
+                        <div class="rounded-circle bg-light d-flex align-items-center justify-content-center mb-3 mx-auto" style="width: 150px; height: 150px;">
+                            <i class="fas fa-user text-muted" style="font-size: 60px;"></i>
+                        </div>
+                    {% endif %}
+                    <h3>{{ agent.user.get_full_name }}</h3>
+                    <p class="text-muted">Real Estate Agent</p>
+                    <p class="text-muted">
+                        <i class="fas fa-certificate me-1"></i>License: {{ agent.license_number }}
+                    </p>
+                    <p class="text-muted">
+                        <i class="fas fa-clock me-1"></i>{{ agent.experience_years }} years experience
+                    </p>
+                    <p class="text-muted">
+                        <i class="fas fa-phone me-1"></i>{{ agent.phone }}
+                    </p>
+                    <p class="text-muted">
+                        <i class="fas fa-envelope me-1"></i>{{ agent.user.email }}
+                    </p>
+                </div>
+            </div>
+
+            <!-- Contact Agent -->
+            <div class="card">
+                <div class="card-header">
+                    <h5>Contact Agent</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="tel:{{ agent.phone }}" class="btn btn-primary">
+                            <i class="fas fa-phone me-2"></i>Call Now
+                        </a>
+                        <a href="mailto:{{ agent.user.email }}" class="btn btn-outline-primary">
+                            <i class="fas fa-envelope me-2"></i>Send Email
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Agent Bio & Properties -->
+        <div class="col-lg-8">
+            <!-- Bio -->
+            {% if agent.bio %}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>About {{ agent.user.get_full_name }}</h5>
+                </div>
+                <div class="card-body">
+                    <p>{{ agent.bio|linebreaks }}</p>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Agent's Properties -->
+            <div class="card">
+                <div class="card-header">
+                    <h5>Properties Listed by {{ agent.user.get_full_name }}</h5>
+                </div>
+                <div class="card-body">
+                    {% if properties %}
+                        <div class="row">
+                            {% for property in properties %}
+                            <div class="col-md-6 mb-4">
+                                <div class="card h-100 shadow-sm">
+                                    {% if property.main_image %}
+                                        <img src="{{ property.main_image.url }}" class="card-img-top" alt="{{ property.title }}" style="height: 200px; object-fit: cover;">
+                                    {% else %}
+                                        <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                                            <i class="fas fa-home text-muted" style="font-size: 40px;"></i>
+                                        </div>
+                                    {% endif %}
+                                    <div class="card-body d-flex flex-column">
+                                        <h6 class="card-title">{{ property.title }}</h6>
+                                        <p class="card-text text-muted small">
+                                            <i class="fas fa-map-marker-alt me-1"></i>{{ property.city }}, {{ property.state }}
+                                        </p>
+                                        <div class="property-details mb-3">
+                                            <span class="badge bg-primary me-2">{{ property.get_property_type_display }}</span>
+                                            <span class="badge bg-success">{{ property.get_status_display }}</span>
+                                        </div>
+                                        <div class="property-info mb-3">
+                                            <small class="text-muted">
+                                                <i class="fas fa-bed me-1"></i>{{ property.bedrooms }} bed
+                                                <i class="fas fa-bath me-1 ms-2"></i>{{ property.bathrooms }} bath
+                                                <i class="fas fa-ruler-combined me-1 ms-2"></i>{{ property.square_feet }} sq ft
+                                            </small>
+                                        </div>
+                                        <div class="mt-auto">
+                                            <h6 class="text-primary">${{ property.price|floatformat:0 }}</h6>
+                                            <a href="{% url 'property_detail' property.pk %}" class="btn btn-outline-primary btn-sm w-100">
+                                                View Details
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-home text-muted" style="font-size: 60px;"></i>
+                            <h5 class="text-muted mt-3">No Properties Listed</h5>
+                            <p class="text-muted">This agent doesn't have any active listings at the moment.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

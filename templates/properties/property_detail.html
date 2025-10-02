@@ -1,0 +1,256 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ property.title }} - Real Estate Portal{% endblock %}
+
+{% block main_class %}mt-5 pt-4{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Property Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'property_list' %}">Properties</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">{{ property.title }}</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Property Images -->
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                {% if property.main_image %}
+                    <img src="{{ property.main_image.url }}" class="card-img-top" alt="{{ property.title }}" style="height: 400px; object-fit: cover;">
+                {% else %}
+                    <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 400px;">
+                        <i class="fas fa-home text-muted" style="font-size: 100px;"></i>
+                    </div>
+                {% endif %}
+                <div class="card-body">
+                    <h1 class="card-title">{{ property.title }}</h1>
+                    <p class="card-text text-muted">
+                        <i class="fas fa-map-marker-alt me-1"></i>{{ property.address }}, {{ property.city }}, {{ property.state }} {{ property.zip_code }}
+                    </p>
+                    <div class="property-badges mb-3">
+                        <span class="badge bg-primary me-2">{{ property.get_property_type_display }}</span>
+                        <span class="badge bg-success">{{ property.get_status_display }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Additional Images -->
+            {% if property.images.all %}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>More Images</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for image in property.images.all %}
+                        <div class="col-md-4 mb-3">
+                            <img src="{{ image.image.url }}" class="img-fluid rounded" alt="{{ image.caption }}" style="height: 200px; object-fit: cover; width: 100%;">
+                            {% if image.caption %}
+                                <p class="text-muted mt-2">{{ image.caption }}</p>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Property Description -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>Description</h5>
+                </div>
+                <div class="card-body">
+                    <p>{{ property.description|linebreaks }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Property Details & Contact -->
+        <div class="col-lg-4">
+            <!-- Price & Basic Info -->
+            <div class="card mb-4">
+                <div class="card-body text-center">
+                    <h2 class="text-primary mb-3">${{ property.price|floatformat:0 }}</h2>
+                    <div class="row text-center">
+                        <div class="col-4">
+                            <div class="property-stat">
+                                <i class="fas fa-bed text-primary"></i>
+                                <div class="fw-bold">{{ property.bedrooms }}</div>
+                                <small class="text-muted">Bedrooms</small>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="property-stat">
+                                <i class="fas fa-bath text-primary"></i>
+                                <div class="fw-bold">{{ property.bathrooms }}</div>
+                                <small class="text-muted">Bathrooms</small>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="property-stat">
+                                <i class="fas fa-ruler-combined text-primary"></i>
+                                <div class="fw-bold">{{ property.square_feet }}</div>
+                                <small class="text-muted">Sq Ft</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Property Features -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>Property Features</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="fas fa-car text-primary me-2"></i>
+                            Garage: {{ property.garage }} space{{ property.garage|pluralize }}
+                        </li>
+                        {% if property.pool %}
+                        <li class="mb-2">
+                            <i class="fas fa-swimming-pool text-primary me-2"></i>
+                            Swimming Pool
+                        </li>
+                        {% endif %}
+                        {% if property.garden %}
+                        <li class="mb-2">
+                            <i class="fas fa-seedling text-primary me-2"></i>
+                            Garden
+                        </li>
+                        {% endif %}
+                        {% if property.fireplace %}
+                        <li class="mb-2">
+                            <i class="fas fa-fire text-primary me-2"></i>
+                            Fireplace
+                        </li>
+                        {% endif %}
+                        {% if property.air_conditioning %}
+                        <li class="mb-2">
+                            <i class="fas fa-snowflake text-primary me-2"></i>
+                            Air Conditioning
+                        </li>
+                        {% endif %}
+                        {% if property.lot_size %}
+                        <li class="mb-2">
+                            <i class="fas fa-expand-arrows-alt text-primary me-2"></i>
+                            Lot Size: {{ property.lot_size }} sq ft
+                        </li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Agent Information -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>Listed By</h5>
+                </div>
+                <div class="card-body text-center">
+                    {% if property.agent.profile_picture %}
+                        <img src="{{ property.agent.profile_picture.url }}" class="rounded-circle mb-3" alt="{{ property.agent.user.get_full_name }}" style="width: 80px; height: 80px; object-fit: cover;">
+                    {% else %}
+                        <div class="rounded-circle bg-light d-flex align-items-center justify-content-center mb-3 mx-auto" style="width: 80px; height: 80px;">
+                            <i class="fas fa-user text-muted" style="font-size: 30px;"></i>
+                        </div>
+                    {% endif %}
+                    <h6>{{ property.agent.user.get_full_name }}</h6>
+                    <p class="text-muted">{{ property.agent.experience_years }} years experience</p>
+                    <p class="text-muted">
+                        <i class="fas fa-phone me-1"></i>{{ property.agent.phone }}
+                    </p>
+                    <a href="{% url 'agent_detail' property.agent.pk %}" class="btn btn-outline-primary btn-sm">
+                        View Profile
+                    </a>
+                </div>
+            </div>
+
+            <!-- Contact Form -->
+            <div class="card">
+                <div class="card-header">
+                    <h5>Contact Agent</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Name *</label>
+                            <input type="text" class="form-control" id="name" name="name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email *</label>
+                            <input type="email" class="form-control" id="email" name="email" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="phone" class="form-label">Phone</label>
+                            <input type="tel" class="form-control" id="phone" name="phone">
+                        </div>
+                        <div class="mb-3">
+                            <label for="message" class="form-label">Message *</label>
+                            <textarea class="form-control" id="message" name="message" rows="4" required placeholder="I'm interested in this property..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-paper-plane me-2"></i>Send Message
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Related Properties -->
+    {% if related_properties %}
+    <div class="row mt-5">
+        <div class="col-12">
+            <h3>Similar Properties in {{ property.city }}</h3>
+            <hr>
+        </div>
+    </div>
+    <div class="row">
+        {% for related_property in related_properties %}
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card h-100 shadow-sm">
+                {% if related_property.main_image %}
+                    <img src="{{ related_property.main_image.url }}" class="card-img-top" alt="{{ related_property.title }}" style="height: 200px; object-fit: cover;">
+                {% else %}
+                    <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                        <i class="fas fa-home text-muted" style="font-size: 40px;"></i>
+                    </div>
+                {% endif %}
+                <div class="card-body d-flex flex-column">
+                    <h6 class="card-title">{{ related_property.title }}</h6>
+                    <p class="card-text text-muted small">
+                        <i class="fas fa-map-marker-alt me-1"></i>{{ related_property.city }}, {{ related_property.state }}
+                    </p>
+                    <div class="property-info mb-3">
+                        <small class="text-muted">
+                            <i class="fas fa-bed me-1"></i>{{ related_property.bedrooms }} bed
+                            <i class="fas fa-bath me-1 ms-2"></i>{{ related_property.bathrooms }} bath
+                        </small>
+                    </div>
+                    <div class="mt-auto">
+                        <h6 class="text-primary">${{ related_property.price|floatformat:0 }}</h6>
+                        <a href="{% url 'property_detail' related_property.pk %}" class="btn btn-outline-primary btn-sm w-100">
+                            View Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
